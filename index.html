@@ -13,9 +13,12 @@
    COLOUR sunflower yellow band, near-black ink, school-ink blue for actions, green right, coral wrong
    TYPE Nunito 900 display + Nunito text
    LAYOUT laptop: yellow band with today's lesson left, card box right; topics grid; tutor. phone: stacked */
+:root{color-scheme:light;--bg:#ffffff;--ink:#1b1a17;--sun:#ffc93c;--fill:#f2a400;--card:#ffffff;--line:#ebe5d3;--blue:#2146c7;--onblue:#ffffff;--good:#127a46;--bad:#c8402a;--mut:#68625a;--soft:#fff6d6}
+@supports (color:light-dark(red,red)){
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#13110d);--ink:light-dark(#1b1a17,#f3efe4);--sun:light-dark(#ffc93c,#3b2f08);--fill:light-dark(#f2a400,#ffc93c);--card:light-dark(#ffffff,#1e1b15);--line:light-dark(#ebe5d3,#3a352b);--blue:light-dark(#2146c7,#8ea8ff);--onblue:light-dark(#ffffff,#0d1430);--good:light-dark(#127a46,#62d69a);--bad:light-dark(#c8402a,#ff8f78);--mut:light-dark(#68625a,#aaa395);--soft:light-dark(#fff6d6,#29230f)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
+}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
