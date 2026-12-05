@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ko'prik til maktabi</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#ffc93c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ko'prik">
+<meta name="description" content="Chet tilini oson o'rganish: ingliz va rus tili, o'zbekcha tushuntirish bilan">
+<link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -326,9 +334,9 @@ function home(){
    <p class="note">To'g'ri topilgan so'z o'ngdagi bo'limga o'tadi va kamroq takrorlanadi. Xato qilinsa, birinchi bo'limga qaytadi.</p></div>
   </div></section>
   <section class="band"><div class="wrap"><h2 class="sh">Mavzular</h2><div class="topics">${cur().map(tp=>{const n=tp.items.filter((_,i)=>st.it[iid(tp,i)]).length;return `<button class="tp" data-act="topic" data-id="${tp.id}"><span class="tpic">${tp.pic}</span><b>${esc(tp.name)}</b><span class="mut">${n} / ${tp.items.length} o'rganildi</span><span class="meter sm"><i style="width:${n/tp.items.length*100}%"></i></span></button>`}).join("")}</div></div></section>
-  <section class="band tutorb"><div class="wrap tgrid"><div><h2>Ustozdan so'rang</h2><p>Grammatika, ikki so'z farqi yoki kerakli ibora. Sun'iy intellekt o'zbekcha, misollar bilan tushuntiradi.</p>
+  ${sampleState==="no"?"":`<section class="band tutorb"><div class="wrap tgrid"><div><h2>Ustozdan so'rang</h2><p>Grammatika, ikki so'z farqi yoki kerakli ibora. Sun'iy intellekt o'zbekcha, misollar bilan tushuntiradi.</p>
    <div class="chips">${["Present Simple'ni sodda tushuntir","Do'konda kerak bo'ladigan 5 ta ibora","'a' va 'the' farqi nima?","Ishga kirish suhbatida o'zimni qanday tanishtiraman?"].map(c=>`<button data-act="chip" data-t="${esc(c)}">${esc(c)}</button>`).join("")}</div></div>
-   <div class="panel">${tutor}</div></div></section>`;
+   <div class="panel">${tutor}</div></div></section>`}`;
   const o=$("#tans");if(o)o.textContent=tutorText;
 }
 
@@ -443,12 +451,25 @@ render();
 
 const use=n=>window.claude&&window.claude.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
 use("tts").then(t=>{tts=t});
-use("dictation").then(d=>{if(!d)return;dic=d;
+function webDic(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;
+  let r=null;const h={p:()=>{},f:()=>{},s:()=>{}};
+  return{onPartial:f=>{h.p=f},onFinal:f=>{h.f=f},onState:f=>{h.s=f},
+    start(){return new Promise((res,rej)=>{try{r=new SR();r.lang=LG().bcp;r.interimResults=true;r.continuous=false;
+      r.onstart=()=>{h.s({state:"listening"});res()};
+      r.onresult=e=>{let fin="",part="";for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t;else part+=t}if(fin)h.f({text:fin});else if(part)h.p({text:part})};
+      r.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed")rej({code:"not_granted"})};
+      r.onend=()=>{h.s({state:"idle",reason:"stopped"})};
+      r.start()}catch(e){rej({code:"failed"})}})},
+    stop(){try{if(r)r.stop()}catch(e){}return Promise.resolve()}};
+}
+use("dictation").then(d=>{d=d||webDic();if(!d)return;dic=d;
   d.onPartial(({text})=>{const h=$("#heard");if(h)h.textContent=(heard+" "+text).trim()});
   d.onFinal(({text})=>{heard=(heard+" "+text).trim();const h=$("#heard");if(h)h.textContent=heard});
   d.onState(({state})=>{listening=state==="listening";const m=$("#mic");if(m)m.classList.toggle("on",listening);const l=$("#micl");if(l&&listening)l.textContent="Eshityapman… tugatgach yana bosing";if(state==="idle"&&view==="lesson"&&S&&S.q[S.i].t==="speak")setTimeout(judge,150)});
 });
 use("sample").then(s=>{sample=s;sampleState=s?"ok":"no";if(view==="home")home()});
+if("serviceWorker" in navigator&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register("sw.js").catch(()=>{});
 (async()=>{
   const [u,d]=await Promise.all([use("user"),use("db")]);if(!u||!d)return;
   try{
